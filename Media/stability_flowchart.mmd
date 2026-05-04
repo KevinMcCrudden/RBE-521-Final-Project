@@ -1,0 +1,11 @@
+flowchart TD
+    A["Pinocchio reduced full-body model<br/>buildReducedModel, NV=18<br/>Total mass: 35.12 kg"] --> B["Static gravity-compensation feedforward<br/>u_gc = g(q) − Jh^T · F"]
+    B --> C["Marginal equilibrium<br/>(unstable inverted pendulum)"]
+    C --> D["Ankle PD feedback<br/>τ = 250·tilt + 15·d(tilt)/dt"]
+    D --> E["Stable closed-loop standing<br/>pitch ≈ 0.02 rad steady"]
+
+    style A fill:#1e3a5f,stroke:#4aa8ff,color:#fff
+    style B fill:#1e3a5f,stroke:#4aa8ff,color:#fff
+    style C fill:#5c3a1e,stroke:#ffaa4a,color:#fff
+    style D fill:#1e3a5f,stroke:#4aa8ff,color:#fff
+    style E fill:#1e5c3a,stroke:#4affaa,color:#fff

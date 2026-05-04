@@ -1,0 +1,14 @@
+g1_controller:
+  ros__parameters:
+
+    debug_log_interval_s:  1.0
+    debug_log_gcomp:       true
+    debug_log_qp:          true
+    debug_log_b0:          true
+    debug_log_posik:       true
+    debug_log_mode:        true
+    use_pos_ik:                true
+    apply_qp_u:                true
+    apply_ankle_balance_pd:    false
+    use_warm_start_ik:         false
+    use_hardware_gains:        false

@@ -1,0 +1,75 @@
+g1_controller:
+  ros__parameters:
+
+    # -----------------------------------------------------------------------
+    # Whole-body QP balance gains  (Stage 3, 6 s+)
+    # Mirrors WholeBodyQP::Gains — edit here, relaunch, no rebuild needed.
+    # -----------------------------------------------------------------------
+
+    # PD tracking gains for the 5 output channels [COM_xyz, pitch, roll].
+    # Effective closed-loop bandwidth ≈ sqrt(kp) / (2π) Hz.
+    # NOTE: gains must be tuned so peak torques stay below the joint limits.
+    # With lambda_Fz active, all correction goes through u — if kp is too
+    # high the QP requests >88 N·m → saturation → bang-bang oscillation.
+    # Rule of thumb: pitch error 0.1 rad should produce ≤ 30 N·m correction.
+    # Low gains: QP adds fine feedforward on top of the Stage-3 PD+ term (qp_pd_kp=30).
+    # Previous gains (kp=10, w=50) caused 88 N·m saturation on the first tick which
+    # blew up the contact bias and destabilised the whole solve. Start conservative.
+    # B3-3: with RoMoCo-style PosIK now closing the body-tracking loop in the
+    # IK, the QP no longer needs to track outputs aggressively. RoMoCo actually
+    # comments out the PD law in the QP cost entirely (cost = ||ddy||² only).
+    # We mirror that by setting all kp/kd to 0 here — the QP then provides
+    # gravity comp + dynamics-feasible feedforward + smoothing of output
+    # acceleration, and all body-tracking happens via the IK + joint PD.
+    qp_kp_com_x: 0.0
+    qp_kd_com_x: 0.0
+    qp_kp_com_y: 0.0
+    qp_kd_com_y: 0.0
+    qp_kp_com_z: 0.0
+    qp_kd_com_z: 0.0
+    qp_kp_pitch: 0.0
+    qp_kd_pitch: 0.0
+    qp_kp_roll:  0.0
+    qp_kd_roll:  0.0
+
+    # Output tracking weights W (diagonal). With kp/kd = 0 the cost is
+    # ||sqrt(W) · (Jya·ddq + dJya·dq)||² = ||sqrt(W) · ddy||² — uniform smoothing
+    # of output acceleration. RoMoCo uses [zCOM:pitch:roll] = [3:1:1].
+    qp_w_com_x: 1.0
+    qp_w_com_y: 1.0
+    qp_w_com_z: 3.0
+    qp_w_pitch: 1.0
+    qp_w_roll:  1.0
+
+    # Torque regularisation (Tikhonov on u). RoMoCo's TSCQP uses NO torque cost.
+    # We use a tiny value just to keep the Hessian PSD and prevent Clarabel from
+    # finding pathological corners of the null-space.
+    qp_lambda: 0.001
+
+    # The following are kept for Gains struct compatibility but no longer applied
+    # in the RoMoCo-faithful formulation (output-tracking cost only).
+    qp_lambda_ddq:  0.0
+    qp_lambda_fric: 0.0
+    qp_lambda_Fz:   0.0
+
+    # Per-joint torque limits applied as hard inequality constraints (N·m).
+    qp_tau_max_hip:     88.0
+    qp_tau_max_hip_yaw: 88.0
+    qp_tau_max_knee:   139.0
+    qp_tau_max_ankle:   50.0
+
+    # Friction cone parameters.
+    qp_mu: 1.0       # friction coefficient (pyramid approximation)
+    qp_Fz_lb: 50.0   # minimum vertical contact force per foot (N); prevents negative Fz
+
+    # -----------------------------------------------------------------------
+    # Stage 3 PD+ stiffness applied around the QP feedforward torque.
+    # Provides a position restoring force for pelvis height stability.
+    # -----------------------------------------------------------------------
+    qp_pd_kp: 30.0
+    qp_pd_kd: 3.0
+
+    # Torque rate limit: max change in feedforward torque per 2 ms tick (N·m).
+    # Prevents step-changes that cause oscillation when QP solution jumps.
+    # 10 N·m/tick = 5000 N·m/s — fast enough for balance, smooth enough to avoid jumps.
+    qp_tau_rate: 10.0

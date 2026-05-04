@@ -1,0 +1,37 @@
+g1_controller:
+  ros__parameters:
+
+    leg_kp: 200.0
+    leg_kd:  10.0
+    arm_kp:  50.0
+    arm_kd:   1.0
+
+    stage3_kp_hip_pitch_hw:   200.0
+    stage3_kp_hip_roll_hw:    200.0
+    stage3_kp_hip_yaw_hw:     200.0
+    stage3_kp_knee_hw:        150.0
+    stage3_kp_ankle_pitch_hw:  50.0
+    stage3_kp_ankle_roll_hw:   50.0
+    stage3_kd_hip_pitch_hw:   10.0
+    stage3_kd_hip_roll_hw:     5.0
+    stage3_kd_hip_yaw_hw:      5.0
+    stage3_kd_knee_hw:         5.0
+    stage3_kd_ankle_pitch_hw:  3.0
+    stage3_kd_ankle_roll_hw:   2.0
+
+    stage3_kp_hip_pitch_sim:   500.0
+    stage3_kp_hip_roll_sim:    500.0
+    stage3_kp_hip_yaw_sim:     375.0
+    stage3_kp_knee_sim:        375.0
+    stage3_kp_ankle_pitch_sim: 375.0
+    stage3_kp_ankle_roll_sim:  375.0
+    stage3_kd_hip_pitch_sim:   8.0
+    stage3_kd_hip_roll_sim:    8.0
+    stage3_kd_hip_yaw_sim:     8.0
+    stage3_kd_knee_sim:        8.0
+    stage3_kd_ankle_pitch_sim: 8.0
+    stage3_kd_ankle_roll_sim:  8.0
+
+    ik_step_max: 0.3
+    balance_kp: 250.0
+    balance_kd:  15.0

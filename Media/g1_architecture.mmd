@@ -1,0 +1,37 @@
+flowchart TD
+    subgraph Hardware [unitree_mujoco / Real Hardware]
+        LS[/"lowstate (500 Hz)"/]
+        LC[\"lowcmd"/]
+    end
+
+    RS["RobotState::update()<br/>robot_state.cpp"]
+    GC["GaitController::step()<br/>gait_controller.cpp"]
+    JC["build_low_cmd() + CRC32<br/>joint_commands.cpp"]
+    QP["WholeBodyQP<br/>whole_body_qp.cpp<br/>(built, informational only)"]
+
+    LS --> RS
+    RS -->|"2 ms timer"| GC
+    GC --> JC
+    JC --> LC
+    GC -.-> QP
+
+    subgraph Stage1 ["Stage 1: 0–3 s"]
+        S1["Blend current pose → zero"]
+    end
+
+    subgraph Stage2 ["Stage 2: 3–6 s"]
+        S2["Interpolate zero → IK stand<br/>PoE per-leg gravity compensation"]
+    end
+
+    subgraph Stage3 ["Stage 3: 6 s+ — Standing Balance"]
+        direction TB
+        L1["Layer 1: Pinocchio reduced model<br/>buildReducedModel, NV=18, mass=35.12 kg<br/>robot_dynamics.cpp"]
+        L2["Layer 2: Static gravity-comp feedforward<br/>u_gc = g(q) − Jh^T · F"]
+        L3["Layer 3: Joint position PD<br/>kp=[200,200,150,150,150,150]<br/>kd=[5,5,5,5,5,5]"]
+        L4["Layer 4: Ankle PD feedback<br/>τ_pitch = 250·pitch + 15·dpitch/dt<br/>τ_roll = 250·roll + 15·droll/dt"]
+        L1 --> L2 --> L3 --> L4
+    end
+
+    GC --> Stage1
+    GC --> Stage2
+    GC --> Stage3
